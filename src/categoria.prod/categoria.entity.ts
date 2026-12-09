@@ -11,6 +11,9 @@ export class Categoria extends BaseEntity {
   @Property()
   description!: string
 
+  @Property({ nullable: true })
+  imagen!: string 
+
   @OneToMany(() => Producto, (producto) => producto.categoria, {
     cascade: [Cascade.ALL],
   })

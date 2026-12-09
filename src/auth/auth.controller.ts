@@ -10,13 +10,13 @@ const JWT_SECRET = process.env.JWT_SECRET || "tu-clave-secreta-aqui"
 class AuthController {
   async register(req: Request, res: Response) {
     try {
-      // Eliminamos 'rol' de la desestructuración de req.body
-      const { name, apellido, dni, usuario, contraseña } = req.body
+      // Desestructuramos los nuevos datos (telefono es opcional)
+      const { name, apellido, usuario, contraseña, telefono } = req.body
 
-      // Validar que los campos requeridos estén presentes (sin 'rol')
-      if (!name || !apellido || !dni || !usuario || !contraseña) {
+      // Validar que los campos requeridos estén presentes
+      if (!name || !apellido || !usuario || !contraseña) {
         return res.status(400).json({
-          message: "Nombre, apellido, DNI, usuario, contraseña",
+          message: "Nombre, apellido, usuario y contraseña son requeridos",
         })
       }
 
@@ -28,14 +28,6 @@ class AuthController {
         })
       }
 
-      // Verificar si el DNI ya existe
-      const dniExistente = await em.findOne(Cliente, { dni })
-      if (dniExistente) {
-        return res.status(400).json({
-          message: "El DNI ya está registrado",
-        })
-      }
-
       // Encriptar la contraseña
       const saltRounds = 10
       const hashedPassword = await bcrypt.hash(contraseña, saltRounds)
@@ -44,18 +36,16 @@ class AuthController {
       const nuevoCliente = new Cliente()
       nuevoCliente.name = name
       nuevoCliente.apellido = apellido
-      nuevoCliente.dni = dni
       nuevoCliente.usuario = usuario
       nuevoCliente.contraseña = hashedPassword
-      nuevoCliente.rol = 'usuario' //Se establece el rol por defecto como falso
-      
-      await em.persistAndFlush(nuevoCliente)
+      nuevoCliente.telefono = telefono?.trim() || undefined
+      nuevoCliente.rol = 'usuario' // Se establece el rol por defecto
 
+      await em.persistAndFlush(nuevoCliente)
 
       res.status(201).json({
         message: "Cliente registrado exitosamente",
       })
-      
     } catch (error) {
       console.error("Error en registro:", error)
       res.status(500).json({ message: "Error interno del servidor" })

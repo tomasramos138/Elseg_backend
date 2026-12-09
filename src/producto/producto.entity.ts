@@ -8,7 +8,7 @@ import { ItemVenta } from '../item-venta/item.entity.js'
   @Property({ nullable: false })
   name!: string
 
-  @Property({ nullable: false })
+  @Property({ type: 'text', nullable: true })
   descripcion!: string
 
   @ManyToOne(() => Categoria, { nullable: false })
@@ -21,7 +21,7 @@ import { ItemVenta } from '../item-venta/item.entity.js'
   stock!: number
 
   @Property({ nullable: false })
-  imagen!: string //ver que tipo de dato es la imagen
+  imagen!: string 
 
   @Property({ nullable: true })
   estado!: boolean 

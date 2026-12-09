@@ -10,8 +10,8 @@ export class Cliente extends BaseEntity {
   @Property({ nullable: false })
   apellido!: string
 
-  @Property({ nullable: false })
-  dni!: number
+  @Property({ nullable: true })
+  telefono?: string
 
   @Property({ nullable: false })
   usuario!: string
