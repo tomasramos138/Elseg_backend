@@ -20,8 +20,8 @@ import { ItemVenta } from '../item-venta/item.entity.js'
   @Property({ nullable: false })
   stock!: number
 
-  @Property({ nullable: false })
-  imagen!: string 
+  @Property({ type: 'json', nullable: false })
+  imagenes: string[] = [];
 
   @Property({ nullable: true })
   estado!: boolean 

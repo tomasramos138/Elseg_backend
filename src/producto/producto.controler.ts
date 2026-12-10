@@ -30,7 +30,7 @@ function sanitizeProductoInput(req: Request, res: Response, next: NextFunction) 
     descripcion: req.body.descripcion,
     precio: req.body.precio,
     stock: req.body.stock,
-    imagen: req.body.imagen,
+    imagenes: req.body.imagenes,
     categoria: req.body.categoria,
     estado: req.body.estado,
   }
@@ -118,29 +118,32 @@ async function countStock(req: Request, res: Response) {
 
 function rutaUpload(req: Request, res: Response, next: NextFunction) {
   console.log('rutaUpload ejecutándose...');
-  upload.single('imagen')(req, res, function (err) {
+  upload.array('imagenes', 10)(req, res, function (err) {
     if (err) {
       console.error('Error en multer:', err);
-      return res.status(400).json({ message: `Error al subir archivo: ${err.message}` });
+      return res.status(400).json({ message: `Error al subir archivos: ${err.message}` });
     }
-    console.log('Multer completado, archivo:', req.file);
+    console.log('Multer completado, archivos:', req.files);
     next();
   });
 }
 
 async function subirImagenProducto(req: Request, res: Response) {
   console.log('SubirImagenProducto ejecutándose...');
-  console.log('Archivo recibido:', req.file);
+  const files = req.files as Express.Multer.File[] | undefined;
+  console.log('Archivos recibidos:', files);
 
-  if (!req.file) {
-    console.log('No hay archivo en la request');
+  if (!files || files.length === 0) {
+    console.log('No hay archivos en la request');
     return res.status(400).json({ message: 'No se ha subido ningún archivo' });
   }
 
-  console.log('Imagen guardada correctamente');
+  const filenames = files.map((file) => file.originalname);
+
+  console.log('Imágenes guardadas correctamente');
   res.json({ 
-    message: 'Imagen subida correctamente',
-    filename: req.file.originalname 
+    message: 'Imágenes subidas correctamente',
+    filenames 
   });
 }
 
