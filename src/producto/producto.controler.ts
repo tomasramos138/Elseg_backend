@@ -156,7 +156,7 @@ async function findByNameStart(req: Request, res: Response) {
       Producto,
       {
         $or: [
-          { name: { $like: `${q}%` } },
+          { name: { $like: `%${q.trim()}%` } },
         ]
       },
     );
