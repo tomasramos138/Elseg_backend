@@ -89,6 +89,7 @@ class AuthController {
           usuario: cliente.usuario,
           name: cliente.name,
           apellido: cliente.apellido,
+          telefono: cliente.telefono || "",
           rol: cliente.rol,
         }, //payload(información del cliente)
         JWT_SECRET, //Secret(firma del token)

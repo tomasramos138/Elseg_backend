@@ -96,11 +96,35 @@ async function update(req: Request, res: Response) {
 
 async function remove(req: Request, res: Response) {
   try {
-    const id = Number.parseInt(req.params.id)
-    const producto = em.getReference(Producto, id)
-    await em.removeAndFlush(producto)
+    const id = Number.parseInt(req.params.id);
+    const producto = await em.findOneOrFail(Producto, { id });
+
+    const imagenesList: string[] = Array.isArray(producto.imagenes)
+      ? producto.imagenes
+      : (producto as any).imagen
+      ? [(producto as any).imagen]
+      : [];
+
+    for (const img of imagenesList) {
+      if (!img || typeof img !== 'string') continue;
+
+      // Extraer solo el nombre de archivo (funciona si es URL completa o nombre relativo)
+      const fileName = path.basename(decodeURIComponent(img.split('?')[0]));
+      const filePath = path.join(process.cwd(), 'public', 'imagenes', fileName);
+
+      if (fs.existsSync(filePath)) {
+        try {
+          fs.unlinkSync(filePath);
+        } catch (fsErr) {
+          console.error(`No se pudo eliminar el archivo ${filePath}:`, fsErr);
+        }
+      }
+    }
+
+    await em.removeAndFlush(producto);
+    res.status(200).json({ message: 'producto removed' });
   } catch (error: any) {
-    res.status(500).json({ message: error.message })
+    res.status(500).json({ message: error.message });
   }
 }
 
@@ -201,4 +225,45 @@ async function findByCategoriaStart(req: Request, res: Response) {
   }
 }
 
-export { sanitizeProductoInput, findAll, findOne, add, update, remove, countStock, subirImagenProducto, rutaUpload, findByNameStart, findByCategoriaStart}
+async function findByPrecioRange(req: Request, res: Response) {
+  try {
+    const { min, max } = req.query;
+
+    if (min === undefined && max === undefined) {
+      return res.status(400).json({ message: "Debe especificar al menos 'min' o 'max'" });
+    }
+
+    const precioFilter: Record<string, number> = {};
+
+    if (min !== undefined && min !== '') {
+      const minNum = Number(min);
+      if (Number.isNaN(minNum)) {
+        return res.status(400).json({ message: "El parámetro 'min' debe ser un número válido" });
+      }
+      precioFilter.$gte = minNum;
+    }
+
+    if (max !== undefined && max !== '') {
+      const maxNum = Number(max);
+      if (Number.isNaN(maxNum)) {
+        return res.status(400).json({ message: "El parámetro 'max' debe ser un número válido" });
+      }
+      precioFilter.$lte = maxNum;
+    }
+
+    const productos = await em.find(
+      Producto,
+      { precio: precioFilter },
+      { populate: ['categoria'] }
+    );
+
+    res.status(200).json({
+      message: 'Productos encontrados',
+      data: productos,
+    });
+  } catch (error: any) {
+    res.status(500).json({ message: error.message });
+  }
+}
+
+export { sanitizeProductoInput, findAll, findOne, add, update, remove, countStock, subirImagenProducto, rutaUpload, findByNameStart, findByCategoriaStart, findByPrecioRange}
